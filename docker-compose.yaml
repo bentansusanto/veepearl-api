@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  vee_app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - '8081:8081'
+    environment:
+      - NODE_ENV=development
+      - PORT=8081
+      - DB_HOST=vee_mysql
+      - DB_PORT=3306
+      - DB_USER=veepearldb
+      - DB_PASSWORD=root
+      - DB_NAME=veepearl_db
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      - vee_mysql
+    networks:
+      - veepearl-network
+
+  vee_mysql:
+    image: mysql:8.0.1
+    container_name: veepearlapp
+    command: --default-authentication-plugin=mysql_native_password
+    restart: always
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - '3306:3306'
+    expose:
+      - 3306
+    environment:
+      MYSQL_DATABASE: veepearl_db
+      MYSQL_USER: veepearldb
+      MYSQL_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: root
+    networks:
+      - veepearl-network
+
+networks:
+  veepearl-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
